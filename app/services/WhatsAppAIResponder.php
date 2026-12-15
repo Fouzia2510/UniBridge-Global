@@ -2,13 +2,13 @@
 
 namespace App\Services;
 
-use App\services\OllamaService;
+use App\Services\OpenRouterService;
 use RuntimeException;
 
 class WhatsAppAIResponder
 {
     public function __construct(
-        private readonly OllamaService $ollama
+        private readonly OpenRouterService $openRouter
     ) {
     }
 
@@ -101,7 +101,7 @@ PROMPT;
 
     $prompt .= "\n\nUser message:\n" . $incomingMessage;
 
-    $reply = trim($this->ollama->generate($prompt));
+    $reply = trim($this->openRouter->generate($prompt));
 
     if ($reply === '') {
         throw new RuntimeException('AI returned an empty reply.');
@@ -117,7 +117,7 @@ PROMPT;
             "Use English alphabets. Do not use Urdu, Arabic, " .
             "Persian or Devanagari characters.";
 
-        $reply = trim($this->ollama->generate($retryPrompt));
+        $reply = trim($this->openRouter->generate($retryPrompt));
 
         if ($reply === '' || !$this->isRomanUrduScript($reply)) {
             return 'Maazrat, main is waqt Roman Urdu mein durust jawab nahi de pa raha. Barah-e-karam apne UniBridge consultant se rabta karein.';
@@ -133,7 +133,7 @@ PROMPT;
             "\n\nIMPORTANT: Write a concise, natural Roman Urdu reply. " .
             "Do not repeat any sentence or phrase.";
 
-        $reply = trim($this->ollama->generate($retryPrompt));
+        $reply = trim($this->openRouter->generate($retryPrompt));
 
         if (
             $reply === '' ||
@@ -153,7 +153,7 @@ PROMPT;
             "\n\nIMPORTANT: Reply ONLY in natural Urdu script. " .
             "Do not use Roman Urdu, Hindi or Devanagari.";
 
-        $reply = trim($this->ollama->generate($retryPrompt));
+        $reply = trim($this->openRouter->generate($retryPrompt));
 
         if ($reply === '' || !$this->isUrduScript($reply)) {
             return 'معذرت، میں اس وقت درست اردو میں جواب نہیں دے پا رہا۔ براہِ کرم اپنے UniBridge کنسلٹنٹ سے رابطہ کریں۔';
@@ -169,7 +169,7 @@ PROMPT;
             "\n\nIMPORTANT: Reply in natural, concise Urdu script. " .
             "Never repeat the same word or phrase unnecessarily.";
 
-        $reply = trim($this->ollama->generate($retryPrompt));
+        $reply = trim($this->openRouter->generate($retryPrompt));
 
         if (
             $reply === '' ||
@@ -190,7 +190,7 @@ PROMPT;
         $retryPrompt = $prompt .
             "\n\nIMPORTANT: Reply only in the user's language and writing script. Do not switch languages or scripts.";
 
-        $reply = trim($this->ollama->generate($retryPrompt));
+        $reply = trim($this->openRouter->generate($retryPrompt));
 
         if (
             $reply === '' ||
