@@ -835,6 +835,11 @@ Route::prefix('student')
             'store'
         ])->name('applications.payment.store');
 
+        Route::get('/applications/{application}/payments/{payment}/proof', [
+            StudentPaymentController::class,
+            'downloadProof'
+        ])->name('applications.payment.proof');
+
 
         /*
         |--------------------------------------------------------------------------

@@ -58,7 +58,10 @@ class StudentPaymentSecurityTest extends TestCase
     public function test_only_an_admin_can_download_a_payment_proof(): void
     {
         Storage::fake('local');
-        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+        $student = User::factory()->create([
+            'role' => User::ROLE_STUDENT,
+            'is_approved' => true,
+        ]);
         $admin = User::factory()->create([
             'role' => User::ROLE_ADMIN,
             'is_approved' => true,
@@ -89,10 +92,26 @@ class StudentPaymentSecurityTest extends TestCase
         ]);
         Storage::disk('local')->put($payment->proof_path, 'private receipt bytes');
 
+        $ownerResponse = $this->actingAs($student)
+            ->withSession(['two_factor_verified' => true])
+            ->get(route('student.applications.payment.proof', [$application, $payment]));
+
+        $ownerResponse->assertOk();
+        $ownerResponse->assertStreamedContent('private receipt bytes');
+
         $this->actingAs($student)
             ->withSession(['two_factor_verified' => true])
             ->get(route('admin.applications.payment.proof', [$application, $payment]))
             ->assertForbidden();
+
+        $otherStudent = User::factory()->create([
+            'role' => User::ROLE_STUDENT,
+            'is_approved' => true,
+        ]);
+        $this->actingAs($otherStudent)
+            ->withSession(['two_factor_verified' => true])
+            ->get(route('student.applications.payment.proof', [$application, $payment]))
+            ->assertNotFound();
 
         $response = $this->actingAs($admin)
             ->withSession(['two_factor_verified' => true])

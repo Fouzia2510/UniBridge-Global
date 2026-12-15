@@ -6,6 +6,8 @@ use App\Models\Application;
 use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\View\View;
 
 class StudentPaymentController extends Controller
@@ -157,5 +159,30 @@ class StudentPaymentController extends Controller
                 'status',
                 'Payment submitted successfully. Your payment is now pending admin verification.'
             );
+    }
+
+    public function downloadProof(
+        Request $request,
+        Application $application,
+        Payment $payment
+    ): StreamedResponse {
+        abort_unless(
+            $application->student_id === $request->user()->id
+                && $payment->application_id === $application->id
+                && $payment->student_id === $request->user()->id,
+            404
+        );
+
+        $path = (string) $payment->proof_path;
+        abort_if($path === '' || str_contains($path, '..'), 404);
+
+        if (Storage::disk('local')->exists($path)) {
+            return Storage::disk('local')->download($path);
+        }
+
+        // Backward compatibility only for old proof files not yet migrated.
+        abort_unless(Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->download($path);
     }
 }

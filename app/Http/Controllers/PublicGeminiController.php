@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\University;
-use App\services\GeminiService;
+use App\Services\OpenRouterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
@@ -79,9 +79,9 @@ Visitor question:
 {$question}
 ";
 
-            $gemini = app(GeminiService::class);
+            $openRouter = app(OpenRouterService::class);
 
-            $answer = $gemini->generate($systemInstruction);
+            $answer = $openRouter->generate($systemInstruction);
 
             if (!is_string($answer) || trim($answer) === '') {
                 throw new \RuntimeException('The AI returned an empty response.');

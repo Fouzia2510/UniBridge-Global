@@ -408,7 +408,7 @@
                                 </p>
 
                                 <a
-                                    href="{{ asset('storage/' . $latestPayment->proof_path) }}"
+                                    href="{{ route('admin.applications.payment.proof', ['application' => $application, 'payment' => $latestPayment]) }}"
                                     target="_blank"
                                     class="mt-2 inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-indigo-600 hover:bg-slate-50"
                                 >

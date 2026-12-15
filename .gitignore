@@ -56,6 +56,12 @@ Thumbs.db
 /visitor-detail-copy.txt
 /webhook-search.txt
 
+# Sensitive local WhatsApp provider diagnostics and temporary checks
+/kapso-*.json
+/kapso-*.txt
+/webhook-test-output.txt
+/tests/Feature/permission-check.tmp
+
 # Local source-code recovery copies
 *.backup*
 *.bak

@@ -7,7 +7,7 @@ RUN npm run build
 
 FROM php:8.2-apache
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y ca-certificates \
     libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev \
     libfreetype6-dev libonig-dev unzip git \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \

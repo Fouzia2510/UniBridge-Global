@@ -16,8 +16,14 @@ return Application::configure(
     ->withMiddleware(
         function (Middleware $middleware): void {
 
+            $trustedProxiesValue = trim((string) env('TRUSTED_PROXIES', '127.0.0.1,::1'));
+
+            $trustedProxies = $trustedProxiesValue === '*'
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $trustedProxiesValue))));
+
             $middleware->trustProxies(
-               at: '*',
+                at: $trustedProxies,
                 headers: Request::HEADER_X_FORWARDED_FOR
                     | Request::HEADER_X_FORWARDED_HOST
                     | Request::HEADER_X_FORWARDED_PORT

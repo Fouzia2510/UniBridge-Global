@@ -2304,8 +2304,11 @@
             this.loading = true;
 
             this.$nextTick(() => {
-                this.$refs.chatMessages.scrollTop =
-                    this.$refs.chatMessages.scrollHeight;
+                const chat = this.$refs.chatMessages;
+                if (chat) chat.scrollTo({
+                    top: chat.scrollHeight,
+                    behavior: 'smooth'
+                });
             });
 
             try {
@@ -2371,7 +2374,7 @@ const data = JSON.parse(cleanResponse)
         x-transition
         style="position:absolute;right:0;bottom:72px;width:min(430px,calc(100vw - 32px));height:min(620px,calc(100vh - 120px));min-height:360px;background:white;border:1px solid #dbe1ea;border-radius:18px;box-shadow:0 12px 40px #0003;display:flex;flex-direction:column;overflow:hidden;"
     >
-        <div style="flex-shrink:0;background:#1e1b4b;color:white;padding:18px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="flex:0 0 auto;background:#1e1b4b;color:white;padding:18px;display:flex;justify-content:space-between;align-items:center;">
             <div>
                 <div style="font-size:18px;font-weight:bold;">UniBridge AI Assistant</div>
                 <div style="font-size:13px;color:#c7d2fe;margin-top:5px;">Study-abroad support</div>
@@ -2389,7 +2392,7 @@ const data = JSON.parse(cleanResponse)
             x-ref="chatMessages"
             role="log"
             aria-live="polite"
-            style="flex:1;min-height:0;overflow-y:auto;padding:18px;background:#f8fafc;display:flex;flex-direction:column;gap:14px;"
+            style="flex:1 1 0%;min-height:360px;height:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:auto;scrollbar-color:#6366f1 #e2e8f0;padding:18px;background:#f8fafc;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;"
         >
             <template x-for="(message, index) in messages" :key="index">
                 <div
